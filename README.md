@@ -1,94 +1,69 @@
 # Hadoop & Hive Docker Lab | Data Engineering Case Study
 
-**Docker Compose · Apache Hadoop HDFS · Apache Hive · SQL · Data Infrastructure**
+**Docker Compose · Apache Hadoop HDFS · Apache Hive · SQL**
 
-> **Provenance:** A new, documented reconstruction inspired by my earlier Docker/Hadoop/Hive/SQL project listed on [Linktree](https://linktr.ee/BhargavVenigalla). The original project files were unavailable. This package has not yet been validated against a running Docker installation; do not present it as a verified historical deployment.
+> **Provenance:** A rebuild of my earlier Docker/Hadoop/Hive/SQL project listed on [Linktree](https://linktr.ee/BhargavVenigalla). The original files were unavailable. This version was tested in GitHub Codespaces in December 2026.
 
-## Executive summary
-This lab explores two complementary data-engineering components: an HDFS cluster with NameNode/DataNode containers, and a standalone Hive SQL environment. Both are packaged for repeatable local experiments using Docker Compose.
+## Overview
+Two separate learning environments run with Docker Compose:
 
-## Business context
-Distributed storage and SQL-based analytical systems are foundational concepts in data platforms. This lab demonstrates infrastructure configuration, service validation, container operations, and SQL querying without requiring a managed cloud account.
-
-## Architecture and scope
-
-**Lab A: HDFS** → NameNode + DataNode; HDFS service and health checks.
-
-**Lab B: Hive SQL** → HiveServer2 with embedded Derby metastore; SQL tables and queries.
-
-**Important:** These are **separate learning environments**, not a claimed production-integrated Hadoop/Hive cluster. Hive's embedded metastore is temporary unless external persistence is configured.
+- **HDFS:** NameNode and DataNode containers
+- **Hive:** HiveServer2 with an embedded Derby metastore
 
 ## Repository contents
 | File | Purpose |
-| --- | --- |
+|---|---|
 | `docker-compose.hadoop.yml` | Hadoop NameNode and DataNode |
 | `hadoop.env` | Hadoop configuration |
-| `docker-compose.hive.yml` | Standalone Apache Hive service |
+| `docker-compose.hive.yml` | Standalone Apache Hive |
 | `sql/sample_queries.sql` | Sample HiveQL statements |
-| `docs/WINDOWS_SETUP.md` | Beginner-friendly PowerShell instructions |
-| `docs/VERIFICATION.md` | Real evidence checklist and limitations |
-| `screenshots/` | Genuine screenshots after successful local execution |
+| `docs/` | Setup and verification notes |
+| `screenshots/` | Test evidence |
 
 ## Requirements
-- Windows with Docker Desktop running Linux containers
-- Docker Compose plugin (`docker compose version`)
-- Sufficient free RAM/disk for Hadoop and Hive container images
-- Ports `9870`, `10000`, `10002` available
+Docker with the Compose plugin (GitHub Codespaces or Docker Desktop) and free ports 9870, 10000 and 10002.
 
-## Quick start: HDFS
-
-```powershell
-docker compose -f docker-compose.hadoop.yml config
+## Run HDFS
+```bash
 docker compose -f docker-compose.hadoop.yml up -d
-docker compose -f docker-compose.hadoop.yml ps
-```
-
-Open the NameNode web UI at http://localhost:9870 . Once healthy, test the HDFS command:
-
-```powershell
-docker compose -f docker-compose.hadoop.yml exec namenode hdfs dfs -ls /
-```
-
-Stop the HDFS lab:
-
-```powershell
+docker compose -f docker-compose.hadoop.yml exec namenode hdfs dfsadmin -report
 docker compose -f docker-compose.hadoop.yml down
 ```
+While running, the NameNode UI is on port 9870.
 
-## Quick start: Hive
-
-```powershell
-docker compose -f docker-compose.hive.yml config
+## Run Hive
+```bash
 docker compose -f docker-compose.hive.yml up -d
-docker compose -f docker-compose.hive.yml ps
-```
-
-Start the SQL client:
-
-```powershell
 docker compose -f docker-compose.hive.yml exec hive-server beeline -u "jdbc:hive2://localhost:10000/" -n hive
 ```
-
-Try `SHOW DATABASES;`, then paste commands from `sql/sample_queries.sql` into Beeline.
-
-Stop Hive:
-
-```powershell
+Exit Beeline with `!quit`, then stop Hive:
+```bash
 docker compose -f docker-compose.hive.yml down
 ```
 
-## Validation status
-The Compose files and SQL examples are included as a **reconstruction starter**. No real container-start logs, query outputs, or performance benchmarks were available at generation time. Capture genuine evidence using the checklist in `docs/VERIFICATION.md` after running them.
+## Verified results
+- Both Hadoop containers healthy, with 1 live DataNode and no missing blocks
+- File written to HDFS and read back
+- Hive table created, 2 rows inserted and queried
+
+## Evidence
+
+### HDFS report
+![HDFS report](screenshots/hdfs-report.png)
+
+### NameNode UI
+![NameNode UI](screenshots/namenode-ui.png)
+
+### Hive query
+![Hive query](screenshots/hive-query.png)
 
 ## Limitations
-- Hadoop and Hive labs are not connected to one another.
-- The Hive embedded metastore is intended for testing, not durable production use.
-- Container image availability, host resources and platform compatibility must be checked locally.
-- No invented performance results, business savings, or historical deployment claims.
+- Hadoop and Hive are not connected to each other.
+- The embedded metastore is for testing, not production.
 
-## Source references
+## References
 - [Big Data Europe Hadoop Docker](https://github.com/big-data-europe/docker-hadoop)
 - [Apache Hive Docker setup](https://hive.apache.org/docs/latest/admin/setting-up-hive-with-docker/)
 
 ## Author
-**Bhargav Venigalla** · [GitHub](https://github.com/bhargavenigalla) · [LinkedIn](https://www.linkedin.com/in/bhargav-venigalla/) · [Linktree](https://linktr.ee/BhargavVenigalla)
+Bhargav Venigalla · [GitHub](https://github.com/bhargavvenigalla) · [LinkedIn](https://www.linkedin.com/in/bhargav-venigalla/) · [Linktree](https://linktr.ee/BhargavVenigalla)
